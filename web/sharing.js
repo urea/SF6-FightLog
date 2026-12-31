@@ -1,6 +1,6 @@
 export function sharingControls({act,attempt,el,$,put,visible}){
   let view,requesting=false,qrFor=''
-  const panel=$('sharing'),list=$('devices'),select=$('network'),toggle=$('sharingSwitch')
+  const panel=$('settings'),list=$('devices'),select=$('network'),toggle=$('sharingSwitch')
   const action=(mode,detail)=>act('sharing',{mode,...detail})
   function draw(s){
     const on=!!s.origin,direct=s.access==='lan'
@@ -48,7 +48,7 @@ export function sharingControls({act,attempt,el,$,put,visible}){
     try{await update(view?.origin?'off':'on',{address:select.value})}
     finally{if(view)toggle.disabled=!view.origin&&(view.access!=='lan'||!select.value)}
   })
-  panel.ontoggle=()=>{if(panel.open)attempt(()=>update())}
+  panel.addEventListener('toggle',()=>{if(panel.open)attempt(()=>update())})
   setInterval(()=>{if(panel.open&&!$('record').hidden)attempt(()=>update())},2400)
   attempt(()=>update())
 }

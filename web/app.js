@@ -10,7 +10,7 @@ const timeline=createTimeline({
   request,retry:id=>act('timeline',{id}),
   onReady(data,retry){
     const hints=[]
-    if(data.upgradeError)hints.push('解析の更新に失敗したため、保存済みのHPとダメージを表示しています。')
+    if(data.upgradeError)hints.push(data.availableRanges?'一部の試合を解析できませんでした。':'解析の更新に失敗したため、保存済みのHPとダメージを表示しています。')
     if(data.contextError)hints.push('この録画の一言や補足データを読み込めませんでした。')
     put('analysisError',hints.join('　'))
     if(data.upgradeError&&!mobile)$('analysisError').append(button('再試行',retry))
@@ -24,6 +24,7 @@ const timeline=createTimeline({
       return retry()
     }))
     visible('analysisError',true)
+    renderClock()
   }
 })
 let mobile=false,disconnected=false,token, page='', state, detail, currentId='', selected='', loading=false, upload=false, seq=0
@@ -340,7 +341,7 @@ function showRetention(info){
 }
 async function refreshRetention(force=false){
   if(mobile||page!=='record'||retentionBusy||retentionRead)return
-  if(!force&&(!$('retention').open||Date.now()-lastRetention<30000))return
+  if(!force&&(!$('settings').open||Date.now()-lastRetention<30000))return
   const read=retentionRead=Symbol()
   lastRetention=Date.now()
   try{
@@ -376,7 +377,7 @@ async function changeRetention(action,data){
     retentionControls()
   }
 }
-$('retention').ontoggle=()=>{if($('retention').open)refreshRetention(true)}
+$('settings').addEventListener('toggle',()=>{if($('settings').open)refreshRetention(true)})
 $('retentionOptions').oninput=()=>{retentionDirty=true;retentionControls()}
 $('retentionOptions').onsubmit=e=>{
   e.preventDefault()
@@ -837,8 +838,8 @@ function closeComment(){
   $('cueText').title='一時停止して相談記録を開く'
   visible('cueDetail',false)
 }
-function showReadout(t){
-  if(detail.liveParts&&!detail.liveParts.find(p=>p.id===previewMid)?.done){
+function showReadout(t,pending){
+  if(pending||detail.liveParts&&!detail.liveParts.find(p=>p.id===previewMid)?.done){
     readout=null
     closeComment()
     visible('readout',false)
@@ -1115,15 +1116,21 @@ function resetRound(){
   visible('roundEmpty',true)
   put('comboCount','')
 }
-function renderRound(t,m){
+function renderRound(t,m,pending){
   const data=timeline.data
   const ri=m?.rounds?.findLastIndex(start=>start<=t)??-1
-  if(!data||ri<0||t<data.context?.trainingUntilMs||detail.liveParts&&!detail.liveParts.find(p=>p.id===m.id)?.done){
+  if(!data||ri<0||t<data?.context?.trainingUntilMs||pending){
     if(roundView)resetRound()
+    const msg=ri<0||t<data?.context?.trainingUntilMs?'ラウンド内で分析を表示します。':
+      data?.upgradeError||!$('analysisError').hidden?'この試合の解析結果を表示できません。':
+      pending?'この試合を解析中です。':'解析結果を読み込んでいます。'
+    if($('roundEmpty').textContent!==msg)put('roundEmpty',msg)
     return
   }
   const key=[detail.id,detail.revision,m.id,m.p1,m.p2,ri].join('/')
-  if(roundView?.key!==key||roundView.data!==data){
+  // Finishing another match must not reset the current list or interrupt a replay.
+  const continuing=roundView?.data.partialVersion&&roundView.data.key===data.key
+  if(roundView?.key!==key||roundView.data!==data&&!continuing){
     resetRound()
     const stats=combos.roundStats(detail,data,m,ri)
     if(!stats)return
@@ -1255,9 +1262,10 @@ function renderClock(){
   $('scrub').setAttribute('aria-valuetext',clock(elapsed,true))
   put('elapsed',stamp(elapsed)+' / '+stamp(duration))
 
-  showReadout(t)
+  const pending=gauges.measurementPending(detail,timeline.data,m)
+  showReadout(t,pending)
   showReviews(t)
-  renderRound(t,m)
+  renderRound(t,m,pending)
   highlightReview(t,m)
   visible('export',!mobile&&!!m&&detail.status==='ready')
   $('prevMatch').disabled=playlist.length?playlist.number<=1:!adjacent(false)

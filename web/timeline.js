@@ -191,7 +191,7 @@ export function createTimeline({request,retry,onReady,onError}){
     clearTimeout(timer)
     record=data=null
   }
-  async function load(rebuild=false){
+  async function load(rebuild=false,poll=false){
     const n=++serial,id=record.id
     clearTimeout(timer)
     try{
@@ -199,10 +199,18 @@ export function createTimeline({request,retry,onReady,onError}){
         await retry(id)
         if(n!==serial)return
       }
-      const result=await request('/api/timeline?id='+encodeURIComponent(id))
+      let url='/api/timeline?id='+encodeURIComponent(id)
+      if(record.analysisScope==='matches'&&!record.liveParts){
+        url+='&partial=1'
+        if(poll&&data?.partialVersion)url+='&since='+encodeURIComponent(data.partialVersion)
+      }
+      const result=await request(url)
       if(n!==serial)return
       if(result.status==='error')throw Error(result.error)
-      if(result.status!=='ready'){timer=setTimeout(()=>load(),3000);return}
+      if(result.status!=='ready'){
+        if(!result.upgradeError)timer=setTimeout(()=>load(false,true),3000)
+        if(result.status!=='partial')return
+      }
       data=removeKoFlicker(result)
       if(result.upgrading)timer=setTimeout(()=>load(),12000)
     }catch(err){
@@ -220,7 +228,7 @@ export function createTimeline({request,retry,onReady,onError}){
        r.matches.some((m,i)=>m.startMs!==record.matches[i].startMs||m.endMs!==record.matches[i].endMs))
     const newReview=!fresh&&r.notes?.some(note=>
       /^【(解説|試合全体)】/.test(note.text)&&!record.notes?.some(old=>old.id===note.id))
-    if(fresh)clear()
+    if(fresh||changed)clear()
     record=r
     if(fresh||newReview||updated||changed)load()
   }
@@ -272,9 +280,14 @@ function unresolvedLife(data,p,t,start,end){
   return false
 }
 
+export function measurementPending(record,data,m){
+  if(!m)return false
+  if(record.liveParts)return !record.liveParts.find(p=>p.id===m.id)?.done
+  return !!data?.availableRanges&&!data.availableRanges.some(([a,b])=>a===m.startMs&&b===m.endMs)
+}
 export function playbackAt(record,data,t){
   const m=matchAt(record,t)
-  if(!data||(record.matches.length&&!m)||t<data.context?.trainingUntilMs)return null
+  if(!data||measurementPending(record,data,m)||(record.matches.length&&!m)||t<data.context?.trainingUntilMs)return null
   const start=m?.rounds?.findLast(ms=>ms<=t)??m?.startMs??data.context?.trainingUntilMs??0
   const end=m?.rounds?.find(ms=>ms>t)??m?.endMs
   const names=[null,...[1,2].map(p=>m?.['p'+p]||data.context?.fighters?.[p-1]||'')]

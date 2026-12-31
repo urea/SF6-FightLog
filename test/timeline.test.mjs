@@ -6,6 +6,8 @@ import path from 'node:path'
 import {library} from '../lib/library.mjs'
 import {savedMarkers,timelineQueue} from '../lib/timeline.mjs'
 import {groups} from '../web/timeline.js'
+import {liveMeasurements,liveFolder,finishAnalysis} from '../lib/live.mjs'
+import {identity} from '../lib/fragments.mjs'
 
 const record={matches:[{startMs:1000,endMs:6000,id:'A',side:2,p1:'豪鬼',p2:'本田'}]}
 const events=['小技①','小技②','頭突き'].map((move,i)=>({timeMs:1500+i*300,player:2,move,loss:4}))
@@ -121,6 +123,59 @@ test('試合確定前は保留し、試合がなければ映像を解析せず�
   assert.deepEqual(calls,[])
 })
 
+test('録画停止後は整理中も後の試合を表示し、未解析分の完了だけを順次反映する',async t=>{
+  const {r,video,file,queue,run,calls}=scopedFixture(t)
+  const local=path.dirname(path.dirname(file)),folder=liveFolder(local,r.id)
+  fs.mkdirSync(folder,{recursive:true})
+  r.matches.push({id:'C',startMs:8500,endMs:9900})
+  r.preanalyzed=['B']
+  const saved={source:identity(fs.statSync(video)),ranges:{B:[5500,8000]},
+    points:[[1000,23,34],[5500,90,80],[8000,50,0]],drivePoints:[[5510,3,4]],
+    events:[{timeMs:5600,loss:20,player:1}],markers:[{timeMs:5601,kind:'counter'}]}
+  const save=value=>fs.writeFileSync(path.join(folder,'timeline.json'),JSON.stringify(value))
+  const opts={partial:true,live:(record,movie)=>liveMeasurements(local,record,movie)}
+  const q=queue()
+  r.status='indexing'
+  save({...saved,source:'another video'})
+  assert.deepEqual(q.read(r,opts).availableRanges,[])
+  save({...saved,ranges:{B:[5501,8000]}})
+  assert.deepEqual(q.read(r,opts).availableRanges,[])
+  save(saved)
+  const first=q.read(r,{...opts,passive:true})
+  assert.equal(first.status,'partial')
+  assert.deepEqual(first.availableRanges,[[5500,8000]])
+  assert.deepEqual(first.points,[[5500,90,80]])
+  assert.deepEqual(first.drivePoints,[[5510,3,4]])
+  assert.deepEqual(first.events,saved.events)
+  assert.deepEqual(first.markers,saved.markers)
+  assert.equal(q.read(r).status,'waiting')
+  assert.equal(q.summary(r).status,'waiting')
+  assert.deepEqual(calls,[])
+  const blocked=Promise.withResolvers(),last=Promise.withResolvers(),started=Promise.withResolvers()
+  r.status='ready'
+  q.schedule(r,false,finishAnalysis(local,r,async(src,range)=>{
+    if(range[0]===1000)await blocked.promise
+    else{started.resolve();await last.promise}
+    return run(src,range)
+  }))
+  const partial=q.read(r,{...opts,since:first.partialVersion})
+  assert.deepEqual(partial.availableRanges,[[5500,8000]])
+  assert.deepEqual(q.read(r,{...opts,since:partial.partialVersion}),{status:'unchanged'})
+  blocked.resolve()
+  await started.promise
+  const next=q.read(r,{...opts,passive:true,since:partial.partialVersion})
+  assert.deepEqual(next.availableRanges,[[1000,2500],[5500,8000]])
+  assert.deepEqual(next.events.map(e=>e.timeMs),[1100,5600])
+  assert.equal(q.summary(r).status,'building')
+  assert.equal(savedMarkers(video,file,r).status,'waiting')
+  last.resolve()
+  await q.idle()
+  const final=q.read(r,{...opts,since:next.partialVersion})
+  assert.equal(final.status,'ready')
+  assert.deepEqual(final.events.map(e=>e.timeMs),[1100,5600,8600])
+  assert.deepEqual(calls,[[1000,2500],[8500,9900]])
+})
+
 test('確定試合だけを録画時刻で保存し、境界修正時は該当試合だけを測り直す',async t=>{
   const {r,video,file,calls,run,queue}=scopedFixture(t)
   const q=queue(()=>assert.fail('指定した解析処理を使う'))
@@ -168,6 +223,9 @@ test('保存途中に停止しても完了済みの試合を再利用し、別�
     q.schedule(r)
     await q.idle()
     assert.equal(q.read(r).status,'error')
+    const partial=q.read(r,{partial:true})
+    assert.ok(partial.upgradeError)
+    assert.deepEqual(partial.availableRanges,[[1000,2500]])
     assert.equal(savedMarkers(video,file,r).status,'waiting')
     assert.ok(fs.existsSync(file+'.parts'))
     fs.appendFileSync(file+'.parts','\n{"key":')

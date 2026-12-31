@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createTimeline,timelineMatch,reviewMatch,currentReview} from '../web/timeline.js'
+import {createTimeline,timelineMatch,reviewMatch,currentReview,playbackAt,measurementPending} from '../web/timeline.js'
 
 const a={id:'A',startMs:1000,endMs:5000,rounds:[1000,3000],side:2,p1:'KEN',p2:'E.HONDA'}
 const b={id:'B',startMs:7000,endMs:9000,rounds:[7000],side:1,p1:'E.HONDA',p2:'JP'}
@@ -61,6 +61,33 @@ test('未整理の録画だけ全体を使い、試合のない区間では最�
 const recording={id:'clip',durationMs:12000,matches,notes:[]}
 const ready={status:'ready',events:[],points:[]}
 const flush=()=>new Promise(resolve=>setImmediate(resolve))
+
+test('終了後は未解析の試合だけ待ち、進捗が同じ間は表示を作り直さない',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const urls=[],views=[]
+  const part={status:'partial',partialVersion:'v1',availableRanges:[[7000,9000]],events:[],points:[[7000,66,77]]}
+  const responses=[ready,part,{status:'unchanged'},ready]
+  const timeline=createTimeline({request:async url=>{urls.push(url);return responses.shift()},onReady:d=>views.push(d)})
+  const r={...recording,analysisScope:'matches',status:'indexing'}
+  timeline.set({...r,status:'recording',liveParts:[{id:'B',done:true}]})
+  await flush()
+  timeline.set(r)
+  await flush()
+  assert.equal(measurementPending(r,timeline.data,a),true)
+  assert.equal(measurementPending(r,timeline.data,b),false)
+  assert.equal(playbackAt(r,timeline.data,1100),null)
+  assert.equal(playbackAt(r,timeline.data,7050).players[1].percent,77)
+  t.mock.timers.tick(3000)
+  await flush()
+  assert.equal(views.length,2)
+  assert.equal(urls[2],'/api/timeline?id=clip&partial=1&since=v1')
+  t.mock.timers.tick(3000)
+  await flush()
+  assert.equal(measurementPending(r,timeline.data,a),false)
+  assert.equal(views.length,3)
+  t.mock.timers.tick(6000)
+  assert.equal(urls.length,4)
+})
 
 test('試合単位の解析は試合の追加・時刻変更時に再取得し、名前の修正では再取得しない',async()=>{
   const record={...recording,analysisScope:'matches',status:'ready'}

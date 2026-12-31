@@ -9,7 +9,7 @@ import {promisify} from 'node:util'
 import {library,range,prepare,probe} from './lib/library.mjs'
 import {withNameplates} from './lib/nameplate-cache.mjs'
 import {mapFinalMs,mapSourceMs} from './lib/compact.mjs'
-import {liveSession,liveData,partFile,loadGuard,recoverLegacyTrim,finalRecord,finishIndex,finishAnalysis,cleanupLive} from './lib/live.mjs'
+import {liveSession,liveData,liveMeasurements,partFile,loadGuard,recoverLegacyTrim,finalRecord,finishIndex,finishAnalysis,cleanupLive} from './lib/live.mjs'
 import {ensurePoster,thumbnails,thumbnailsBusy} from './lib/thumbs.mjs'
 import {recycleRecording} from './lib/recycle.mjs'
 import {retention} from './lib/retention.mjs'
@@ -75,10 +75,13 @@ const progress=new Map()
 const timelines=timelineQueue(lib,undefined,path.join(local,'analysis'))
 
 let supers
-async function readTimeline(id,passive){
+async function readTimeline(id,passive,params){
   const r=lib.read(id)
-  const data=r.liveParts?liveData(local,r,lib.dir(id)):timelines.read(r,{passive})
-  if(data.status!=='ready'||!data.events.some(e=>e.saCandidate))return data
+  const data=r.liveParts?liveData(local,r,lib.dir(id)):timelines.read(r,{
+    passive,partial:params.get('partial')==='1',since:params.get('since'),
+    live:(record,video)=>liveMeasurements(local,record,video)
+  })
+  if(!data.events?.some(e=>e.saCandidate))return data
   supers??=loadMoves().then(superNames).catch(()=>({}))
   return {...data,superNames:await supers}
 }
@@ -494,7 +497,7 @@ async function handleRequest(req,res,viewer=null){
     if(req.headers['sec-fetch-site']==='cross-site'&&p!=='/')return send({},403)
     if(req.method==='GET'||req.method==='HEAD'){
       if(['/fighters.js','/timeline.js','/combo.js','/search.js','/playlist.js','/sharing.js','/maintenance.js'].includes(p))return stream(req,res,path.join(root,'web',p.slice(1)),mime['/app.js'])
-      if(p==='/api/timeline')return send(await readTimeline(id,!!viewer))
+      if(p==='/api/timeline')return send(await readTimeline(id,!!viewer,url.searchParams))
       if(Object.hasOwn(mime,p))return stream(req,res,path.join(root,'web',p==='/'?'index.html':p),mime[p])
       if(p==='/api/init')return send(viewer?{mobile:true,device:viewer.device,token:allowed}:
         {token,sandbox,version,...(desktop?{desktopPid:process.pid,personal:personal.refresh()}:{})})

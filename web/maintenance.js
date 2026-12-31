@@ -1,6 +1,6 @@
 // PC only. Actions use the same authenticated local endpoint as recording.
 export function maintenanceControls({act,attempt,el,button,$,put,visible,notify,paintSettings,refreshList,init,reset,confirmAction}){
-  const panel=$('maintenance')
+  const panel=$('settings')
   let report=null
   async function load(){
     const info=await act('maintenance')
@@ -31,7 +31,7 @@ export function maintenanceControls({act,attempt,el,button,$,put,visible,notify,
     }
     paintSettings()
   }
-  panel.ontoggle=()=>{if(panel.open)attempt(load)}
+  panel.addEventListener('toggle',()=>{if(panel.open)attempt(load)})
   for(const btn of panel.querySelectorAll('[data-folder]')){
     btn.disabled=init.sandbox
     btn.onclick=()=>attempt(()=>act('openFolder',{kind:btn.dataset.folder}))

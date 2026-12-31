@@ -2,6 +2,21 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
+import * as gauges from '../web/timeline.js'
+
+test('録画設定を一度開くと4項目が並び、録画ごとの操作は履歴ボタンの外で同じ枠に収まる',()=>{
+  const read=file=>fs.readFileSync(new URL('../web/'+file,import.meta.url),'utf8')
+  const html=read('index.html')
+  const settings=html.slice(html.indexOf('<details id="settings"'),html.indexOf('<details id="incidents"'))
+  assert.doesNotMatch(settings,/<\/details>/)
+  assert.equal(settings.match(/<details\b/g).length,1)
+  for(const id of ['options','retention','sharing','maintenance'])assert.ok(settings.includes('id="'+id+'"'))
+  for(const js of ['app.js','sharing.js','maintenance.js']){
+    assert.match(read(js),/addEventListener\('toggle'/)
+  }
+  assert.match(read('app.js'),/item\.append\(b,protect,remove\)/)
+  assert.match(read('style.css'),/\.recentItem\{[^}]*border:1px solid/)
+})
 
 test('3画面でヘッダの配置を揃え、録画情報・操作は試合一覧の右側に置く',()=>{
   const read=file=>fs.readFileSync(new URL('../web/'+file,import.meta.url),'utf8')
@@ -99,7 +114,7 @@ test('試合内のシークを録画時刻に変換し、通し録画では同�
   const inputs={scrub,back:{},next:{},tail:{},rounds:{dataset:{active:'0'},children:[]}}
   let t=1173572
   const noop=()=>{}
-  const context={detail:{durationMs:1484000,matches:[m]},previewMid:'',selected:m.id,
+  const context={gauges,timeline:{data:null},detail:{durationMs:1484000,matches:[m]},previewMid:'',selected:m.id,
     video:{paused:true},time:()=>t,seek:ms=>{t=ms},$:id=>inputs[id]??{},
     put:(id,v)=>values[id]=v,showReadout:noop,showReviews:noop,renderRound:noop,
     highlightReview:noop,visible:noop,mobile:false,adjacent:noop,playlist:{length:0},

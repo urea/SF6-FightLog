@@ -19,7 +19,13 @@
 <button class="primary" id="capture" disabled>確認中</button>
 </div>
 <details id="settings" class="panel prefs">
-<summary>録画設定 <span id="settingSummary" class="muted"></span></summary>
+<summary>録画設定 <span id="settingSummary"></span>
+<span class="prefStatus">自動削除 <span id="retentionSummary"></span></span>
+<span class="prefStatus">スマホ視聴 <span id="lanSummary">オフ</span></span>
+<span class="prefStatus">保存先・メンテナンス <span id="maintenanceHint"></span></span></summary>
+<div class="prefSections">
+<section>
+<h3>録画設定</h3>
 <form id="options">
 <div id="windowsOptions" role="group" aria-label="Windows連携" hidden>
 <label><input id="loginStart" type="checkbox"> Windowsログイン時にFightLogを起動</label>
@@ -37,10 +43,9 @@
 <p id="settingsHelp" class="muted">画質はすべて60fpsです。画質とエンコーダは次の録画から反映します。必要に応じて専用OBSが自動で再起動します。自動録画にはFightLogの起動が必要です。<span id="trayHelp" hidden>ブラウザを閉じても録画でき、タスクバーの通知領域からFightLogを開けます。</span></p>
 <p id="codecResult" role="status" hidden></p>
 </form>
-</details>
-<div id="captureNotice" role="status" hidden></div>
-<details class="panel prefs" id="retention" hidden>
-<summary>古い録画の自動削除 <span id="retentionSummary"></span></summary>
+</section>
+<section id="retention" hidden>
+<h3>古い録画の自動削除</h3>
 <form id="retentionOptions" class="manageRow">
 <label><input id="autoDelete" type="checkbox" disabled> 自動削除する</label>
 <label>保存容量の上限 <input id="limitGB" type="number" min="1" max="100000" step="1" required disabled> GB</label>
@@ -49,19 +54,18 @@
 </form>
 <p>録画開始時・録画中・保存後に上限までの残りが1%（最大1 GB）以下になると、古い録画から順に動画・解析結果・相談記録をまとめて削除します。<strong>ごみ箱には残りません。</strong></p>
 <p>残したい録画は一覧で「保護」を押してください。保護中・処理中・最新の録画は削除せず、上限を超えても録画を優先します。</p>
-</details>
-<div id="retentionNotice" role="status" hidden></div>
-<details class="panel prefs" id="sharing">
-<summary>スマホ視聴 <span class="muted" id="lanSummary">オフ</span></summary>
+</section>
+<section id="sharing">
+<h3>スマホ視聴</h3>
 <div class="lanControls">
 <select aria-label="自宅のネットワーク" id="network"></select>
 <button type="button" id="sharingSwitch" disabled>共有を開始</button><span id="lanUrl" class="mono" dir="ltr"></span>
 </div>
 <div id="lanBody"><img id="localQr" alt="共有URLを開くQRコード" hidden>
 <div><p class="muted" id="lanHint"></p><div id="devices" aria-live="polite"></div></div></div>
-</details>
-<details class="panel prefs" id="maintenance">
-<summary>保存先・メンテナンス <span id="maintenanceHint"></span></summary>
+</section>
+<section id="maintenance">
+<h3>保存先・メンテナンス</h3>
 <div class="manageRow">
 <b>録画先</b><span id="recordPath"></span>
 <button type="button" data-folder="records">録画フォルダを開く</button>
@@ -86,7 +90,11 @@
 </div>
 <div id="checkResult" role="status"></div>
 <details id="incidents"><summary>障害履歴 <span id="incidentCount"></span></summary><div></div></details>
+</section>
+</div>
 </details>
+<div id="captureNotice" role="status" hidden></div>
+<div id="retentionNotice" role="status" hidden></div>
 <dialog id="manageConfirm" aria-labelledby="manageTitle">
 <form method="dialog"><h2 id="manageTitle"></h2><p id="manageText"></p>
 <div class="recycleActions"><button value="cancel" autofocus>キャンセル</button><button class="primary" value="ok" id="manageOK"></button></div>
