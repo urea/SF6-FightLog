@@ -1,0 +1,10 @@
+/records/
+/runtime/
+/tools/
+/exports/
+/work/
+/personal/
+/.fightlog-*
+*.log
+__pycache__/
+*.pyc
