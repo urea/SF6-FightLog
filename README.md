@@ -4,11 +4,13 @@
 
 **[Windows 11 x64 版をダウンロード（EXE）](https://github.com/urea/SF6-FightLog/releases/latest/download/FightLog-Setup.exe)** · [ZIP版](https://github.com/urea/SF6-FightLog/releases/latest/download/FightLog.zip) · [リリース一覧](https://github.com/urea/SF6-FightLog/releases) · [公式HPで実際の画面と使い方を見る](https://sf6-fightlog.satoli.chatgpt.site/)
 
-初回公開版は **2026.12.31** です。動作環境や映像によって認識精度に差があります。最初に短く録画し、映像・ゲーム音・試合の区切りを確認してください。
+動作環境や映像によって認識精度に差があります。最初に短く録画し、映像・ゲーム音・試合の区切りを確認してください。
 
 ## 最初の1試合
 
-1. **FightLog-Setup.exe** を開き、保存場所を選んで「セットアップして起動」を押します。初回はインターネット経由で専用OBSなど約450 MBを取得します。空き容量の目安は3 GB＋録画分です。セットアップEXEにはWindowsのコード署名がありません。
+[SF6 FightLogのダウンロード・導入方法](https://sf6-fightlog.satoli.chatgpt.site/setup)
+
+1. **FightLog-Setup.exe** を開き、保存場所を選んで「セットアップして起動」を押します。録画用に100 GB以上の空き容量をおすすめします。初回はインターネット経由で専用OBSなど約450 MBを取得します。セットアップEXEにはWindowsのコード署名がありません。
 2. すぐ試すなら **動画を読み込む** で対戦動画を1本選びます。録画するなら「録画設定」で「SF6起動時に自動録画」を選んで保存し、FightLogを起動したままSF6を始めます。
 3. **対戦履歴** から試合を開き、ラウンドを選んでダメージの行を押します。Spaceで停止、左右キーで5秒移動、一時停止中の `,` と `.` でコマ送り・戻しができます。
 
@@ -62,7 +64,7 @@ node scripts/package.mjs
 
 ## 利用と支援
 
-全機能を無料で使えます。任意支援の受付は準備中です。
+すべての機能を無料で使えます。[開発への支援](https://sf6-fightlog.satoli.chatgpt.site/support)は任意です。使い方の質問や不具合の報告は、ご支援の有無にかかわらず[お問い合わせ窓口](https://sf6-fightlog.satoli.chatgpt.site/#contact)で受け付けています。
 
 FightLogの自作コードには[MITライセンス](LICENSE)を適用しています。同梱の技・フレームデータにはCC BY-SA 4.0が適用されます。出典や個別の利用条件は[第三者の資料とソフトウェア](THIRD_PARTY.md)を参照してください。
 

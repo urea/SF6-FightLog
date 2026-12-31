@@ -51,9 +51,6 @@ function notify(msg,delay=6500){
 function fail(e){notify(e.message||String(e),10000)}
 async function attempt(run){try{await run()}catch(e){fail(e)}}
 const manageConfirm=$('manageConfirm')
-for(const entry of document.querySelectorAll('.supportBanner')){
-  entry.addEventListener('click',()=>$('supportDialog').showModal())
-}
 function confirmAction(title,text,label,run){
   put('manageTitle',title)
   put('manageText',text)

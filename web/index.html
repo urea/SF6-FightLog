@@ -6,7 +6,7 @@
 <nav aria-label="メインメニュー"><a id="recTab" href="#record">録画</a><a id="histTab" href="#history">対戦履歴</a><a id="reviewTab" href="#review">振り返り</a></nav>
 <span id="obs" class="pill"></span><button id="importBtn" title="動画を読み込む" aria-label="動画を読み込む">＋<span> 動画を読み込む</span></button>
 <a class="official" href="https://sf6-fightlog.satoli.chatgpt.site/" target="_blank" rel="noopener noreferrer" title="FightLogの公式HPを新しいタブで開く">公式HP<span aria-hidden="true">↗</span></a>
-<button type="button" class="supportBanner" aria-haspopup="dialog" aria-controls="supportDialog"><span aria-hidden="true">♡</span> 開発を支援</button>
+<a class="supportBanner" href="https://sf6-fightlog.satoli.chatgpt.site/support.html" target="_blank" rel="noopener noreferrer" title="公式HPの支援専用ページを新しいタブで開く"><span aria-hidden="true">☕</span> 開発を支援</a>
 <input id="file" type="file" accept=".mp4,.mkv,.mov,.webm" hidden>
 </div></header>
 <main>
@@ -145,7 +145,7 @@
 <div id="compared" hidden></div><p id="filterNote" class="muted" hidden></p>
 </form>
 <div id="all"></div></section>
-<button type="button" class="supportBanner" aria-haspopup="dialog" aria-controls="supportDialog"><span aria-hidden="true">♡</span> 開発を支援</button>
+<a class="supportBanner" href="https://sf6-fightlog.satoli.chatgpt.site/support.html" target="_blank" rel="noopener noreferrer" title="公式HPの支援専用ページを新しいタブで開く"><span aria-hidden="true">☕</span> 開発を支援</a>
 <p id="noReview" class="empty" hidden>再生できる録画がありません。<a href="#history">対戦履歴を確認</a></p>
 <section id="review" hidden>
 <div id="queueBar" hidden><b id="queueText"></b><button id="quitQueue">連続再生を解除</button></div>
@@ -242,15 +242,4 @@
 </div>
 </section>
 </main>
-<dialog id="supportDialog" aria-labelledby="supportTitle" aria-describedby="supportIntro">
-<form method="dialog" class="supportHead"><h2 id="supportTitle">FightLogの開発を支援</h2>
-<button type="submit" autofocus>閉じる</button></form>
-<p id="supportIntro">ご支援を検討いただき、ありがとうございます。現在、受付を準備しています。</p>
-<div class="supportOptions">
-<button type="button" disabled><span>OFUSE</span><small>準備中</small></button>
-<button type="button" disabled><span>note</span><small>準備中</small></button>
-<button type="button" disabled><span>GitHub Sponsors</span><small>準備中</small></button>
-</div>
-<p>支援は任意です。すべての機能を無料で使えます。</p>
-</dialog>
 </body></html>

@@ -31,8 +31,9 @@ nav [aria-current=page]{color:white;border-color:var(--accent)}
 #importBtn{height:27px;padding:0 9px;font-size:12px}
 .official{display:inline-flex;align-items:center;gap:3px;height:100%;font-size:13px;font-weight:700;color:white}
 .official:hover,.official:focus-visible{text-decoration:underline;text-underline-offset:3px}
-.supportBanner{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 8px;font-size:12px;border:1px solid #785249;background:#2d2223}
-.supportBanner span{color:#ff957e;font:700 16px/1 "Segoe UI Symbol",sans-serif}
+.supportBanner{display:inline-flex;align-items:center;gap:5px;width:fit-content;height:27px;padding:0 8px;font-size:12px;color:white;border:1px solid #785249;border-radius:6px;background:#2d2223;white-space:nowrap}
+.supportBanner:is(:hover,:focus-visible){background:#403032;border-color:#ff957e}
+.supportBanner span{font:15px/1 "Segoe UI Emoji","Apple Color Emoji",sans-serif}
 main>.supportBanner{display:none}
 @media(max-width:940px){
   .bar .supportBanner{display:none}
@@ -78,16 +79,8 @@ body:has(#record:not([hidden]) #firstMatch:not([hidden])) #importBtn{display:non
 #retentionNotice{color:#ffb18e;font-size:13px;margin:10px 0}
 .recycle{font-size:13px;color:#ffb5ab;font-weight:700;padding:6px 11px;border-color:#794843;background:#261c20}
 .recycle:hover:enabled{background:#472326;border-color:#fa8879;color:white}
-#recycleDialog,#manageConfirm,#supportDialog{width:min(420px,94vw);margin:auto;padding:18px;border:1px solid #555761;border-radius:10px;background:var(--panel);color:white}
-#recycleDialog::backdrop,#manageConfirm::backdrop,#supportDialog::backdrop{background:#000a}
-.supportHead,.supportOptions button:disabled{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.supportHead h2{margin:0;font-size:17px}
-.supportHead button{padding:4px 10px;white-space:nowrap}
-#supportDialog p{margin:12px 0;line-height:1.6}
-#supportDialog p:last-child{margin-bottom:0;font-size:13px}
-.supportOptions{display:grid;gap:6px}
-.supportOptions button:disabled{width:100%;padding:9px 12px;border:1px solid var(--edge);background:var(--bg)}
-.supportOptions small{color:#ffab93;font-size:12px}
+#recycleDialog,#manageConfirm{width:min(420px,94vw);margin:auto;padding:18px;border:1px solid #555761;border-radius:10px;background:var(--panel);color:white}
+#recycleDialog::backdrop,#manageConfirm::backdrop{background:#000a}
 #manageText{margin:12px 0;white-space:pre-line;overflow-wrap:anywhere}
 #recordOrder,.manageRow button,#storageIssues button{padding:4px 9px;font-size:13px}
 #recentHeading{gap:6px 12px}

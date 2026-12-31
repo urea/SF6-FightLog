@@ -95,18 +95,14 @@ test('PCの明示許可は同じJSにだけ適用し、LAN閲覧とセーフモ�
   assert.equal(box.checked,false)
 })
 
-test('PCとスマホの支援入口は共通ダイアログを開き、準備中の支援先には移動できない',()=>{
+test('PCとスマホの開発支援は公式HPの支援専用ページを新しいタブで開く',()=>{
   const html=fs.readFileSync(new URL('../web/index.html',import.meta.url),'utf8')
-  const banners=html.match(/<button[^>]*class="supportBanner".*?<\/button>/g)
+  const banners=html.match(/<a class="supportBanner"[^>]*>.*?<\/a>/g)
   assert.equal(banners?.length,2)
   for(const banner of banners){
-    assert.match(banner,/type="button".*aria-controls="supportDialog".*開発を支援/)
-    assert.doesNotMatch(banner,/disabled|準備中|href=|formaction|https?:/)
+    assert.ok(banner.includes('href="https://sf6-fightlog.satoli.chatgpt.site/support.html"'))
+    assert.match(banner,/target="_blank" rel="noopener noreferrer"/)
+    assert.match(banner,/<span aria-hidden="true">☕<\/span> 開発を支援/)
   }
-  const dialog=html.match(/<dialog id="supportDialog"[\s\S]*?<\/dialog>/)[0]
-  assert.match(dialog,/<form method="dialog"[\s\S]*?閉じる/)
-  assert.doesNotMatch(dialog,/href=|action=|onclick|https?:/)
-  const methods=dialog.match(/<button type="button".*?<\/button>/g)
-  assert.deepEqual(methods.map(method=>method.match(/<span>([^<]+)<\/span>/)[1]),['OFUSE','note','GitHub Sponsors'])
-  for(const method of methods)assert.match(method,/ disabled>.*準備中/)
+  assert.doesNotMatch(html,/supportDialog|supportOptions/)
 })

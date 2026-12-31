@@ -301,7 +301,7 @@ internal sealed class SetupForm : Form
     private void ShowSpace()
     {
         free.ForeColor = Muted;
-        free.Text = "初回の空き容量の目安　3 GB ＋ 録画分";
+        free.Text = "録画用に100 GB以上の空き容量を推奨";
         if (!Regex.IsMatch(location.Text, @"^[A-Za-z]:[\\/]")) return;
         try
         {
@@ -309,11 +309,8 @@ internal sealed class SetupForm : Form
             if (drive.DriveType == DriveType.Fixed || drive.DriveType == DriveType.Removable)
             {
                 double space = drive.AvailableFreeSpace / 1e9;
-                free.Text = String.Format("{0} の空き　{1:N1} GB　　初回の目安　3 GB ＋ 録画分", drive.Name, space);
-                if (space < 3) {
-                    free.ForeColor = Accent;
-                    free.Text += "　　空き容量が少なめです";
-                }
+                free.Text = String.Format("{0} の空き　{1:N1} GB　　録画用に100 GB以上の空きを推奨", drive.Name, space);
+                if (space < 100) free.ForeColor = Accent;
             }
         }
         catch (Exception) { /* A path may be incomplete during typing. */ }
