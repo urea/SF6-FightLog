@@ -6,6 +6,45 @@ import {join,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {liveDetector,roundTracker} from '../lib/detect.mjs'
 
+test('録画中の区間をまたいで時計を照合し、継続中の攻防と本当の再開を区別する',()=>{
+  const frame=Buffer.alloc(1600*96*3)
+  function clock(value){
+    frame.fill(0)
+    if(!value)return frame
+    function ink(l,r,top,bottom){
+      for(let y=top;y<bottom;y++)frame.fill(Buffer.from([0,151,223]),(y*1600+l)*3,(y*1600+r)*3)
+    }
+    for(const [i,d] of [...value].entries()){
+      const x=758+i*44
+      ink(x+2,x+12,49,74)
+      ink(x+25,x+38,d==='9'?49:62,91)
+      if(d==='9'){
+        ink(x+7,x+32,46,56)
+        ink(x+7,x+32,68,76)
+      }else ink(x+1,x+39,75,85)
+    }
+    return frame
+  }
+  function scan(first,second,gap=500){
+    let t=roundTracker()
+    for(let ms=0;ms<6000;ms+=500)t.observe(ms,{left:1,right:1})
+    t.observe(6000,{left:.25,right:.5})
+    t.observe(6500,{left:.25,right:.5})
+    const start=6500+gap
+    t.observe(start,{left:1,right:1},clock(first))
+    t=roundTracker(t.checkpoint(start+500))
+    t.observe(start+500,{left:1,right:1},clock(second))
+    t.observe(start+1000,{left:1,right:1},clock(second))
+    t.observe(start+1500,{left:.7,right:.6})
+    return t.finish().map(r=>r.start)
+  }
+  assert.deepEqual(scan('94','94'),[0])
+  assert.deepEqual(scan('99','99'),[0,7000])
+  assert.deepEqual(scan('99','94'),[0,7000])
+  assert.deepEqual(scan(null,null),[0,7000])
+  assert.deepEqual(scan('94','94',3000),[0,9500])
+})
+
 test('a single missing HUD sample during a confirmed sliver comeback preserves KO evidence across windows',()=>{
   for(const side of [1,2]){
     const read=(gap,after)=>{

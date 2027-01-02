@@ -58,7 +58,7 @@ body:has(#record:not([hidden]) #firstMatch:not([hidden])) #importBtn{display:non
 @media(max-width:560px){#firstMatch .panel>div{align-items:start;flex-direction:column;gap:5px}}
 .recordInfo{min-width:0;flex:1}
 #timer{font-size:18px}
-#obsMsg{font-size:13px;overflow-wrap:anywhere}
+.recordInfo p{font-size:13px;overflow-wrap:anywhere}
 #capture{font-size:16px;padding:10px 22px;min-width:180px}
 @media(max-width:540px){.controls{flex-direction:column;align-items:stretch;gap:10px}.recordStatus{justify-content:space-between}}
 .good,.win{color:var(--green)}.live,.loss{color:#ff816a}

@@ -32,6 +32,29 @@ function fixture(t){
   return {dir,folder,app,run,ps,isolated,files,release,read}
 }
 
+test('取り外し時の停止確認は終了直前のプロセスのパスを再取得せず、専用のプロセスは検出する',{skip:!windows},t=>{
+  const {isolated}=fixture(t)
+  // Simulate a process exiting between two reads of Path in this test shell only.
+  isolated(`function Get-FixtureProcess {
+      $proc = [pscustomobject]@{Reads=0; File=$script:exePath}
+      Add-Member -InputObject $proc -MemberType ScriptProperty -Name Path -Value {
+        $this.Reads += 1
+        if ($this.Reads -eq 1) { $this.File }
+      }
+      return $proc
+    }
+    Set-Alias -Scope Local -Name Get-Process -Value Get-FixtureProcess
+    $script:exePath = "$r-other\\node.exe"
+    Confirm-FightLogStopped $r
+    $script:exePath = "$r\\tools\\node.exe"
+    try { Confirm-FightLogStopped $r }
+    catch {
+      if ($_.Exception.Message -like '*専用OBS*') { exit 0 }
+      throw
+    }
+    throw 'An active FightLog process was missed'`)
+})
+
 test('Windows版の取り外しは実行中・不正な配布一覧を拒否し、保存先と個人ファイルを残す',{skip:!windows},t=>{
   const {app,isolated,files,release,read}=fixture(t)
   for(const name of ['runtime/storage.json','records/fake/record.json','personal/profile.md','exports/video.mp4','unrelated.txt'])app(name,'keep')

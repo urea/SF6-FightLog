@@ -80,6 +80,39 @@ test('an obscured bar during FIGHT does not split off a phantom first round',()=
   assert.equal(rounds[0].winner,2)
 })
 
+test('遮蔽の外側に黄色が残った体力バーはゼロと読まず、読める行を探す',()=>{
+  const frame=Buffer.alloc(1600*96*3)
+  for(let y=55;y<94;y++)for(const x of [162,865]){
+    for(let i=0;i<576;i++)frame.set([252,230,80],(y*1600+x+i)*3)
+  }
+  const cover=y=>frame.fill(0,(y*1600+675)*3,(y*1600+925)*3)
+  cover(75)
+  assert.deepEqual(readBars(frame,true),{left:1,right:1,dy:-2})
+  for(let y=55;y<94;y++)cover(y)
+  assert.equal(readBars(frame,true),null)
+})
+
+test('最終ラウンドの6.5秒後に両者の体力が一瞬だけ激減しても第4ラウンドを作らない',()=>{
+  const t=roundTracker()
+  for(const [start,winner] of [[0,1],[50000,2]]){
+    t.observe(start,{left:1,right:1})
+    t.observe(start+500,{left:1,right:1})
+    for(let dt=1000;dt<47000;dt+=500)t.observe(start+dt,{left:.5,right:.6})
+    for(const dt of [47000,47500])t.observe(start+dt,winner===1?{left:.4,right:0}:{left:0,right:.4})
+  }
+  for(let ms=100000;ms<106000;ms+=500)t.observe(ms,{left:1,right:1})
+  t.observe(106000,null)
+  t.observe(106500,{left:9/144,right:0})
+  t.observe(107000,{left:1,right:1})
+  t.observe(107500,{left:1,right:1})
+  t.observe(108000,{left:.8,right:1})
+  t.observe(109000,{left:.4,right:0})
+  t.observe(109500,{left:.4,right:0})
+  const matches=groupRounds(t.finish(),111000)
+  assert.deepEqual(matches.map(m=>m.rounds),[[0,50000,100000]])
+  assert.deepEqual(matches[0].roundWinners,[1,2,1])
+})
+
 test('a last sliver of health wins only with repeated KO evidence',()=>{
   for(const [n,winner] of [[1,0],[2,0],[3,2]]){
     const tracker=roundTracker()

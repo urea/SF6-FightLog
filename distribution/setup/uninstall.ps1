@@ -39,7 +39,9 @@ function Confirm-FightLogStopped([string]$Root) {
         }
     }
     foreach ($p in (Get-Process -Name obs64,node,ffmpeg,ffprobe,python -ErrorAction SilentlyContinue)) {
-        if ($p.Path -and $p.Path.StartsWith($Root+'\',[StringComparison]::OrdinalIgnoreCase)) {
+        # A process may exit between reads of the Path property.
+        $processPath = $p.Path
+        if ($processPath -and $processPath.StartsWith($Root+'\',[StringComparison]::OrdinalIgnoreCase)) {
             throw 'FightLogの専用OBSまたは動画処理が動作中です。終了後にやり直してください。'
         }
     }

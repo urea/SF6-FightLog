@@ -2,9 +2,9 @@
 
 『ストリートファイター6』の対戦を自動録画し、試合やラウンドを選んで見返せるWindows向けの無料・非公式ツールです。録画中でも、整理が済んだ試合から振り返れます。ダメージ一覧の行を押すと、その攻防の少し前から再生できます。
 
-**[Windows 11 x64 版をダウンロード（EXE）](https://github.com/urea/SF6-FightLog/releases/latest/download/FightLog-Setup.exe)** · [ZIP版](https://github.com/urea/SF6-FightLog/releases/latest/download/FightLog.zip) · [リリース一覧](https://github.com/urea/SF6-FightLog/releases) · [公式HPで実際の画面と使い方を見る](https://sf6-fightlog.satoli.chatgpt.site/)
+**試合・ラウンドの自動判定とHP・ダメージ・ドライブゲージの計測は、バトルHUDデザイン「まねもん」にのみ対応しています。** 録画前にSF6の「OPTION」→「INTERFACE」→「バトルHUD設定」→「バトルHUDデザイン」で「まねもん」を選んでください。取り込む動画も、録画時の表示を使って判定します。
 
-動作環境や映像によって認識精度に差があります。最初に短く録画し、映像・ゲーム音・試合の区切りを確認してください。
+**[Windows 11 x64 版をダウンロード（EXE）](https://github.com/urea/SF6-FightLog/releases/latest/download/FightLog-Setup.exe)** · [ZIP版](https://github.com/urea/SF6-FightLog/releases/latest/download/FightLog.zip) · [リリース一覧](https://github.com/urea/SF6-FightLog/releases) · [公式HPで実際の画面と使い方を見る](https://sf6-fightlog.satoli.chatgpt.site/)
 
 ## 最初の1試合
 
@@ -26,7 +26,7 @@
 - 自分と相手のキャラ、勝敗、日時、相談内容などによる検索と連続再生。HP・ドライブゲージ・ダメージを映像と一緒に確認できます。
 - 自宅の同じネットワークでのスマホ視聴。共有を始めると、URLを知る端末から録画と相談記録が見られます。見終えたら共有を停止してください。
 
-標準の16:9の対戦画面を想定しています。数値は映像からの概算で、相手名・勝敗・区間を誤認識する場合があります。録画・整理・検索・再生にはAIを使いません。
+16:9の対戦画面を想定しています。数値は映像からの概算で、相手名・勝敗・区間を誤認識する場合があります。録画・整理・検索・再生にはAIを使いません。
 
 ## Codexで相談・改造する
 

@@ -15,7 +15,8 @@
 <div class="topline"><h1>対戦を録画</h1><span class="muted" id="free"></span></div>
 <div class="panel controls">
 <div class="recordInfo"><div class="recordStatus"><h2 id="hero">録画待機中</h2><span class="mono" id="timer">00:00:00</span></div>
-<p id="obsMsg" role="status"></p></div>
+<p id="obsMsg" role="status"></p>
+<p>試合の自動判定・計測は、SF6のバトルHUDデザイン<strong>「まねもん」</strong>にのみ対応しています。</p></div>
 <button class="primary" id="capture" disabled>確認中</button>
 </div>
 <details id="settings" class="panel prefs">
@@ -101,6 +102,7 @@
 </form></dialog>
 <section id="firstMatch" aria-labelledby="firstTitle" hidden>
 <h2 id="firstTitle">最初の1試合</h2>
+<p>録画前に、SF6の「OPTION」→「INTERFACE」→「バトルHUD設定」→「バトルHUDデザイン」で「まねもん」を選んでください。</p>
 <div class="panel">
 <div id="firstRecord" hidden><button type="button" id="firstSettings" aria-controls="settings">録画設定を開く</button><p>「SF6起動時に自動録画」にチェックを入れて保存。FightLogを開いたままSF6を始めます。</p></div>
 <div><button type="button" id="firstImport">動画を読み込む</button><p>手元の対戦動画で試せます。MP4・MKV・MOV・WebM に対応。</p></div>
