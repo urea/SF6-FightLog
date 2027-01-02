@@ -67,3 +67,60 @@ test('a long kana stroke does not crop the tag, mixed spelling requires raw and 
     assert.deepEqual(saved,{side:1,opponent:'訂正済み'})
   }
 })
+
+test('a single dim frame may be omitted only if the two independent label widths then agree',()=>{
+  for(const right of [false,true]){
+    const widths=Array(7).fill(13)
+    const frames=panels(right,widths)
+    const expected=stablePlayerCrops(frames,right)
+    function dimMiddle(frame){
+      const inset=23+3*(13+3)
+      const x=right?frame.width-inset-13:inset
+      for(let y=9;y<24;y++)frame.gray.fill(95,y*276+x,y*276+x+13)
+    }
+    const omitted=[]
+    dimMiddle(frames[1])
+    assert.deepEqual(stablePlayerCrops(frames,right,i=>omitted.push(i)),expected)
+    assert.deepEqual(omitted,[1])
+    assert.deepEqual(stablePlayerCrops(frames.slice(0,4),right),[])
+    dimMiddle(frames[3])
+    assert.deepEqual(stablePlayerCrops(frames,right),[])
+  }
+})
+
+test('a complete player tag must be legible in both composites and separate match frames',()=>{
+  for(const name of ['テース@Video','ABC@テスト','Ab@Team','東京.ABC','ABC-テース','東京ABC']){
+    const widths=Array.from(name,c=>/[a-zA-Z]/.test(c)?8:13)
+    for(const right of [false,true]){
+      const sizes=shape(widths,right)
+      const stable=readings('stableName',name.replace('@',' ＠ '),3)
+      const raw=readings('opponent',name,2)
+      const rows=[...sizes,...stable,...raw]
+      assert.equal(read(rows,right?1:2).opponent,name)
+      assert.equal(read(rows,0).opponent,undefined)
+      assert.equal(read([...stable,...raw]).opponent,undefined)
+      assert.equal(read([...sizes,...stable.slice(0,-1),...raw]).opponent,undefined)
+      assert.equal(read([...sizes,...stable,...raw.slice(0,2)]).opponent,undefined)
+      assert.equal(read([...sizes,...stable,...raw.map(r=>({...r,style:0}))]).opponent,undefined)
+      const saved={side:2,opponent:'手入力'}
+      applyReadings(saved,rows)
+      assert.deepEqual(saved,{side:2,opponent:'手入力'})
+    }
+  }
+})
+
+test('do not infer missing separators, accept conflicting tags or veto ordinary names for stray noise',()=>{
+  const sizes=shape([13,13,13,13,8,8,8,8])
+  const stable=readings('stableName','テスト@Team',3)
+  const raw=readings('opponent','テスト@Team',2)
+  const other=readings('opponent','テスト@Demo',2)
+  const short=readings('opponent','テスト',3)
+  assert.equal(read([...sizes,...stable,...raw,...other]).opponent,undefined)
+  assert.equal(read([...sizes,...stable,...short]).opponent,undefined)
+  assert.equal(read([...sizes,...stable,...raw,...short]).opponent,'テスト@Team')
+  assert.equal(read([...sizes,...stable,...readings('opponent','テストTeam',2)]).opponent,undefined)
+  assert.equal(read([...short,raw[0],other[3]]).opponent,'テスト')
+  for(const name of ['@Team','AB@@CD','123@123','テスト@','テスト@TeamPlus']){
+    assert.equal(read([...sizes,...readings('stableName',name,3),...readings('opponent',name,2)]).opponent,undefined)
+  }
+})

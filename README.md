@@ -2,13 +2,11 @@
 
 『ストリートファイター6』の対戦を自動録画し、試合やラウンドを選んで見返せるWindows向けの無料・非公式ツールです。録画中でも、整理が済んだ試合から振り返れます。ダメージ一覧の行を押すと、その攻防の少し前から再生できます。
 
-**試合・ラウンドの自動判定とHP・ダメージ・ドライブゲージの計測は、バトルHUDデザイン「まねもん」にのみ対応しています。** 録画前にSF6の「OPTION」→「INTERFACE」→「バトルHUD設定」→「バトルHUDデザイン」で「まねもん」を選んでください。取り込む動画も、録画時の表示を使って判定します。
-
 **[Windows 11 x64 版をダウンロード（EXE）](https://github.com/urea/SF6-FightLog/releases/latest/download/FightLog-Setup.exe)** · [ZIP版](https://github.com/urea/SF6-FightLog/releases/latest/download/FightLog.zip) · [リリース一覧](https://github.com/urea/SF6-FightLog/releases) · [公式HPで実際の画面と使い方を見る](https://sf6-fightlog.satoli.chatgpt.site/)
 
 ## 最初の1試合
 
-[SF6 FightLogのダウンロード・導入方法](https://sf6-fightlog.satoli.chatgpt.site/setup)
+試合の自動判定と計測に対応するバトルHUDは「まねもん」のみです。設定手順は[ダウンロード・導入方法](https://sf6-fightlog.satoli.chatgpt.site/setup.html)の手順04で確認できます。
 
 1. **FightLog-Setup.exe** を開き、保存場所を選んで「セットアップして起動」を押します。録画用に100 GB以上の空き容量をおすすめします。初回はインターネット経由で専用OBSなど約450 MBを取得します。セットアップEXEにはWindowsのコード署名がありません。
 2. すぐ試すなら **動画を読み込む** で対戦動画を1本選びます。録画するなら「録画設定」で「SF6起動時に自動録画」を選んで保存し、FightLogを起動したままSF6を始めます。

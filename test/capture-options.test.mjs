@@ -7,6 +7,14 @@ import {startWatcher} from '../lib/auto-start.mjs'
 import vm from 'node:vm'
 import {preferences,defaults,replaceEncoder,profileEncoder,encoderInProfile,setProfileEncoder,probeEncoder,captureOptions} from '../lib/capture-options.mjs'
 
+test('対応HUDと設定手順は初回案内にだけ表示する',()=>{
+  const html=fs.readFileSync(new URL('../web/index.html',import.meta.url),'utf8')
+  const first=html.match(/<section id="firstMatch"[^>]*>[\s\S]*?<\/section>/)?.[0]??''
+  assert.equal(html.match(/まねもん/g)?.length,1)
+  assert.match(first,/まねもん/)
+  assert.match(first,/OPTION.*INTERFACE.*バトルHUD設定.*バトルHUDデザイン/)
+})
+
 test('初回案内は空のPCでだけ表示し、設定済み・OBS未準備のとき録画設定に誘導しない',()=>{
   const source=fs.readFileSync(new URL('../web/app.js',import.meta.url),'utf8')
   let focus='',imports=0

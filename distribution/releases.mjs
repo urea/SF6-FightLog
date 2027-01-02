@@ -12,11 +12,15 @@ const check=(condition,message)=>{if(!condition)throw Error(message)}
 const parse=bytes=>JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,''))
 const stat=file=>fs.lstatSync(file,{throwIfNoEntry:false})
 const repository=/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9][a-z0-9._-]{0,99}$/i
-// FightLog uses calendar versions. A stable build follows previews of the same day.
+// YYYY.MM.DD, or YYYY.MM.DDnn for a same-day revision. Compare the day
+// before the revision so that 03 follows 0201. Keep the signed tag verbatim.
 function parts(version){
   const m=typeof version==='string'&&/^(\d{1,6})\.(\d{1,3})\.(\d{1,6})(?:-preview\.(\d{1,6}))?$/.exec(version)
   check(m,'配布版のバージョン表記が不正です。')
-  return [+m[1],+m[2],+m[3],m[4]===undefined?Infinity:+m[4]]
+  const date=m[3],revised=date.length===4
+  const day=revised?+date.slice(0,2):+date
+  const revision=revised?+date.slice(2):0
+  return [+m[1],+m[2],day,revision,m[4]===undefined?Infinity:+m[4]]
 }
 function newer(version,current){
   const a=parts(version),b=parts(current)

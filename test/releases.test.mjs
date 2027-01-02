@@ -79,6 +79,24 @@ test('latest updates reject previews, drafts, oversized replies and skip stale r
   await assert.rejects(fetchRelease({...options,fetchImpl:async()=>new Response(Buffer.alloc(1024*1024+1))}),/大きすぎ/)
   await assert.rejects(fetchRelease({...options,fetchImpl:async()=>new Response('',{status:404})}),/404/)
 })
+test('同日改訂版のあとも翌日の正式版を取得でき、前日の改訂版には戻らない',windows,async t=>{
+  const folder=root(t),patch='2027.01.0201',tomorrow='2027.01.03'
+  const zip=archive({},tomorrow),meta=signRelease(zip,privateKey)
+  const next=await fetchRelease({root:folder,pins,currentVersion:patch,
+    fetchImpl:request(zip,meta,[],{...info,tag_name:'v'+tomorrow})})
+  assert.equal(next?.version,tomorrow)
+  next.dispose()
+  const cached=await stageRelease({root:folder,pins,version:tomorrow,currentVersion:patch})
+  assert.equal(cached?.version,tomorrow)
+  cached.dispose({cache:true})
+  for(const currentVersion of [patch,'2027.01.0202',tomorrow,'2027.01.10']){
+    const calls=[]
+    const result=await fetchRelease({root:folder,pins,currentVersion,
+      fetchImpl:request(zip,meta,calls,{...info,tag_name:'v'+patch})})
+    assert.equal(result,null)
+    assert.equal(calls.length,1)
+  }
+})
 test('publisher signed ZIP verifies end to end, including deferred offline apply and stale cache',windows,async t=>{
   const folder=root(t),zip=archive(),meta=signRelease(zip,privateKey),calls=[]
   const result=await fetchRelease({root:folder,pins,fetchImpl:request(zip,meta,calls)})
